@@ -1,0 +1,65 @@
+{
+  "name": "a-share-intraday-t0-m2",
+  "version": "1.0.0",
+  "description": "Strictly causal China A-share 1-minute intraday T+0 signal model (M2 v7: 3-Layer Dual-VWAP Exhaustion GBDT) + Classic Rule V2 pure-rule engine, with zero-IO TypeScript & Python reference inference.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./m2-model": {
+      "types": "./dist/m2-model.d.ts",
+      "import": "./dist/m2-model.js"
+    },
+    "./m2-runtime": {
+      "types": "./dist/m2-runtime.d.ts",
+      "import": "./dist/m2-runtime.js"
+    },
+    "./classic-rule-v2": {
+      "types": "./dist/classic-rule-v2.d.ts",
+      "import": "./dist/classic-rule-v2.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "assets/m2_v7/",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:all": "tsc -p tsconfig.all.json",
+    "typecheck": "tsc --noEmit -p tsconfig.all.json",
+    "test": "npm run build && npm run build:all && node --test dist-build/tests/*.test.js",
+    "example:golden": "npm run build:all && node dist-build/examples/run-golden-sample.js",
+    "example:replay": "npm run build:all && node dist-build/examples/real-market-replay.js",
+    "example:custom": "npm run build:all && node dist-build/examples/custom-1m-bars.js",
+    "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-build', { recursive: true, force: true }); })\""
+  },
+  "keywords": [
+    "a-share",
+    "china-stock",
+    "intraday",
+    "t0",
+    "vwap",
+    "gbdt",
+    "lightgbm",
+    "causal-inference",
+    "quant",
+    "quantitative-trading",
+    "typescript",
+    "python"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
