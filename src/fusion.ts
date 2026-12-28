@@ -1,6 +1,10 @@
 /**
  * Unified Dual-Engine Intraday T+0 Fusion (`M2 v7` primary sniper + `Classic Rule V2` auxiliary swing).
- * Purely causal, zero IO: merges same-side signals within +/-3 minutes into a single `resonance` primary point.
+ * Purely causal, zero IO: satisfies strict prefix invariance (`fused(0..t) === fused(0..239).filter(slot <= t)`).
+ * - When a same-side auxiliary rule signal fired at or before a primary M2 signal (`0 <= pm.slot - rSlot <= window`),
+ *   the primary signal is marked `resonance: true` (`source: 'dual_resonance'`) without erasing historical emissions.
+ * - Same-bar (`rSlot === pm.slot`) or trailing (`0 < rSlot - pm.slot <= window`) same-side auxiliary duplicates
+ *   are suppressed causally without mutating any previously emitted primary signal.
  */
 import { computeAiTClassicRuleV2, type AiTMinuteTurnData } from './classic-rule-v2.js';
 import {
@@ -34,7 +38,7 @@ export interface UnifiedT0Point extends AiTPoint {
 }
 
 export interface UnifiedT0Options extends AiTM2ComputeOptions {
-  /** Merge window (in minute slots) for marking M2 v7 + Classic Rule V2 same-side resonance. Default: 3. */
+  /** Backward-looking causal window (in minute slots) for marking M2 v7 + Classic Rule V2 same-side resonance. Default: 3. */
   readonly resonanceWindowSlots?: number;
 }
 
@@ -63,7 +67,7 @@ function resolveSlot(pt: AiTPoint & { readonly originSlot?: number }): number {
  * Compute unified strictly-causal intraday T+0 signals combining:
  * - Primary sniper signals from frozen `M2 v7` (`tier: 'primary'`)
  * - Auxiliary high-coverage swing signals from `Classic Rule V2` (`tier: 'auxiliary'`)
- * - Automatic dual-engine resonance detection when both engines agree on the same side within `resonanceWindowSlots`
+ * - Strictly causal dual-engine resonance detection (reads only `<= currentSlot`, never peeks ahead or erases past points)
  */
 export function computeUnifiedIntradayT0(
   input: AiTIndicatorInput,
@@ -74,49 +78,61 @@ export function computeUnifiedIntradayT0(
   const m2Raw = computeAiTM2Points(input, model, options);
   const ruleRaw = computeAiTClassicRuleV2(input);
 
-  const primarySlots = m2Raw.points.map(pt => ({
+  const ruleIndexed = ruleRaw.points.map(rp => ({
+    rp,
+    slot: resolveSlot(rp),
+    side: rp.side as AiTSide,
+  }));
+
+  const primaryIndexed = m2Raw.points.map(pt => ({
     pt,
     slot: resolveSlot(pt),
     side: pt.side as AiTSide,
-    matchedRuleReasons: [] as string[],
-    resonance: false,
   }));
 
-  const auxPoints: UnifiedT0Point[] = [];
-
-  for (const rp of ruleRaw.points) {
-    const rSlot = resolveSlot(rp);
-    const match = primarySlots.find(
-      pm => pm.side === rp.side && Math.abs(pm.slot - rSlot) <= windowSlots,
-    );
-    if (match) {
-      match.resonance = true;
-      for (const reason of rp.reasons) {
-        if (!match.pt.reasons.includes(reason) && !match.matchedRuleReasons.includes(reason)) {
-          match.matchedRuleReasons.push(reason);
+  // 1) Primary M2 v7 points: strictly backward/same-bar resonance check (`0 <= pm.slot - rSlot <= windowSlots`)
+  const primaryPoints: UnifiedT0Point[] = primaryIndexed.map(({ pt, slot, side }) => {
+    const matchedReasons: string[] = [];
+    let resonance = false;
+    for (const r of ruleIndexed) {
+      if (r.side === side && r.slot <= slot && slot - r.slot <= windowSlots) {
+        resonance = true;
+        for (const reason of r.rp.reasons) {
+          if (!pt.reasons.includes(reason) && !matchedReasons.includes(reason)) {
+            matchedReasons.push(reason);
+          }
         }
       }
+    }
+    return {
+      ...pt,
+      originSlot: slot,
+      reasons: resonance ? [...pt.reasons, ...matchedReasons] : [...pt.reasons],
+      tier: 'primary',
+      source: resonance ? 'dual_resonance' : 'm2_v7',
+      resonance,
+    };
+  });
+
+  // 2) Auxiliary Classic Rule V2 points: keep any earlier point (`rSlot < pm.slot`) so past emissions NEVER vanish;
+  //    causally suppress only when a same-side primary already fired at `0 <= rSlot - pm.slot <= windowSlots`.
+  const auxPoints: UnifiedT0Point[] = [];
+  for (const { rp, slot, side } of ruleIndexed) {
+    const coveredByPriorOrSamePrimary = primaryIndexed.some(
+      pm => pm.side === side && pm.slot <= slot && slot - pm.slot <= windowSlots,
+    );
+    if (coveredByPriorOrSamePrimary) {
       continue;
     }
-
     auxPoints.push({
       ...rp,
-      originSlot: rSlot,
+      originSlot: slot,
       availableTimestamp: rp.timestamp + 60_000,
       tier: 'auxiliary',
       source: 'classic_rule_v2',
       resonance: false,
     });
   }
-
-  const primaryPoints: UnifiedT0Point[] = primarySlots.map(pm => ({
-    ...pm.pt,
-    originSlot: pm.slot,
-    reasons: pm.resonance ? [...pm.pt.reasons, ...pm.matchedRuleReasons] : [...pm.pt.reasons],
-    tier: 'primary',
-    source: pm.resonance ? 'dual_resonance' : 'm2_v7',
-    resonance: pm.resonance,
-  }));
 
   const merged = [...primaryPoints, ...auxPoints].sort((a, b) => {
     if (a.originSlot !== b.originSlot) return a.originSlot - b.originSlot;
