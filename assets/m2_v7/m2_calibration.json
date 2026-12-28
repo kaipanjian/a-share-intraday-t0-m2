@@ -1,0 +1,158 @@
+{
+  "schema": "intraday_t.m2_rule.calibration.v1",
+  "algorithmId": "m2_dual_vwap_exhaustion_v7",
+  "paramsSha256": "e05dd62a84cfde066ebb9eb795a5dd4f42018b69bbaef52744095ebbbf760372",
+  "calibrationSplit": "IS_FORWARD_WFO_OOF_2022_07_01_TO_2025_10_31",
+  "targetDefinition": {
+    "horizonTradingMinutes": 30,
+    "entryDelayBars": 3,
+    "flatBandBps": 13.0,
+    "classOrder": [
+      "DOWN",
+      "FLAT",
+      "UP"
+    ]
+  },
+  "buy": {
+    "enabled": true,
+    "interpolation": "piecewise_linear_clamped",
+    "knots": [
+      {
+        "q": 0.003591,
+        "pDown": 0.4129387373,
+        "pFlat": 0.0890088862,
+        "pUp": 0.4980523765,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.011542,
+        "pDown": 0.3924940416,
+        "pFlat": 0.0960750253,
+        "pUp": 0.5114309331,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.02086,
+        "pDown": 0.3879717126,
+        "pFlat": 0.1005973543,
+        "pUp": 0.5114309331,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.031784,
+        "pDown": 0.3933419783,
+        "pFlat": 0.0952270886,
+        "pUp": 0.5114309331,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.045148,
+        "pDown": 0.4008903987,
+        "pFlat": 0.0853344939,
+        "pUp": 0.5137751074,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.062831,
+        "pDown": 0.393541614,
+        "pFlat": 0.0926832786,
+        "pUp": 0.5137751074,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.088779,
+        "pDown": 0.4034342087,
+        "pFlat": 0.08279068390000001,
+        "pUp": 0.5137751074,
+        "isOofCount": 3528
+      },
+      {
+        "q": 0.149965,
+        "pDown": 0.3971908413,
+        "pFlat": 0.0890340513,
+        "pUp": 0.5137751074,
+        "isOofCount": 3527
+      }
+    ],
+    "isOofMetrics": {
+      "count": 28223,
+      "empiricalTargetRate": 0.510931,
+      "meanPredictedProb": 0.510889,
+      "ece": 0.002352,
+      "brier": 0.572366,
+      "logLoss": 0.928246,
+      "barrierNet13WinRate": 0.488325
+    }
+  },
+  "sell": {
+    "enabled": true,
+    "interpolation": "piecewise_linear_clamped",
+    "knots": [
+      {
+        "q": 0.002544,
+        "pDown": 0.6246868704,
+        "pFlat": 0.0665449823999999,
+        "pUp": 0.3087681472,
+        "isOofCount": 977
+      },
+      {
+        "q": 0.008175,
+        "pDown": 0.6297527265,
+        "pFlat": 0.06958449609999989,
+        "pUp": 0.3006627774,
+        "isOofCount": 977
+      },
+      {
+        "q": 0.014746,
+        "pDown": 0.6379979119,
+        "pFlat": 0.0757402612,
+        "pUp": 0.2862618269,
+        "isOofCount": 976
+      },
+      {
+        "q": 0.022256,
+        "pDown": 0.6379979119,
+        "pFlat": 0.060527279399999995,
+        "pUp": 0.3014748087,
+        "isOofCount": 976
+      },
+      {
+        "q": 0.031899,
+        "pDown": 0.651182496,
+        "pFlat": 0.06255567710000001,
+        "pUp": 0.2862618269,
+        "isOofCount": 976
+      },
+      {
+        "q": 0.044973,
+        "pDown": 0.651182496,
+        "pFlat": 0.07472606250000001,
+        "pUp": 0.2740914415,
+        "isOofCount": 976
+      },
+      {
+        "q": 0.063991,
+        "pDown": 0.6811013601,
+        "pFlat": 0.0726976649,
+        "pUp": 0.246200975,
+        "isOofCount": 976
+      },
+      {
+        "q": 0.114547,
+        "pDown": 0.7389106908,
+        "pFlat": 0.06154147819999999,
+        "pUp": 0.199547831,
+        "isOofCount": 976
+      }
+    ],
+    "isOofMetrics": {
+      "count": 7810,
+      "empiricalTargetRate": 0.656594,
+      "meanPredictedProb": 0.654858,
+      "ece": 0.00657,
+      "brier": 0.48598,
+      "logLoss": 0.81085,
+      "barrierNet13WinRate": 0.591805
+    }
+  }
+}

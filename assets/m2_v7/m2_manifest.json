@@ -1,0 +1,44 @@
+{
+  "schema": "intraday_t.m2_rule.manifest.v1",
+  "algorithmId": "m2_dual_vwap_exhaustion_v7",
+  "revision": "intraday_t_rebuild_A_v1",
+  "wireRevision": "intraday_t_rebuild_A_v1",
+  "createdAtUtc": "2026-11-28T12:45:23.006402Z",
+  "splits": {
+    "isTrainBuy": "2020-09-01..2025-10-31 (in_layer1_pool)",
+    "isTrainSell": "2022-01-04..2024-12-31",
+    "isForwardWfoOof": "2022-07-01..2025-10-31",
+    "lockedOos": "2025-11-03..2026-01-28"
+  },
+  "files": {
+    "params": {
+      "file": "m2_frozen_params.json",
+      "bytes": 803542,
+      "sha256": "e05dd62a84cfde066ebb9eb795a5dd4f42018b69bbaef52744095ebbbf760372"
+    },
+    "calibration": {
+      "file": "m2_calibration.json",
+      "bytes": 3839,
+      "sha256": "4e5f9eb787597ec76303505d21f8a693dcde820820a789770258a5a897c97480"
+    },
+    "goldenParity": {
+      "file": "m2_golden_parity.json",
+      "bytes": 2595425,
+      "sha256": "ca86d3439357a29b1cd5c023f5b8ae2ae8e48103c9291fdbf2fa703aa174d4c8"
+    }
+  },
+  "integrationContract": {
+    "requiresLedgerPerSideUpdate": true,
+    "buyMaxPerSidePerStockDay": 2,
+    "sellMaxPerSidePerStockDay": 1,
+    "requiresLayer1Context": true,
+    "requiresLayer2BreadthSlots": true,
+    "wireContractPreserved": true,
+    "aiVolAlertsIsolated": true,
+    "sideMode": "both",
+    "buyEnabled": true,
+    "sellEnabled": true,
+    "excludeStar": false,
+    "goldenCaseCount": 28
+  }
+}
