@@ -30,7 +30,7 @@ interface ShowcaseSession {
   bars: [number, number, number, number, number, number, number][];
 }
 
-test('Unified dual-engine fusion merges M2 v7 primary + Classic Rule V2 auxiliary signals causally', async () => {
+test('Unified dual-engine fusion satisfies strict full-prefix deep causality across all primary and auxiliary slots', async () => {
   const state = await loadAiTM2Model(ASSET_URL);
   assert.equal(state.ok, true);
   const { model } = state;
@@ -40,6 +40,7 @@ test('Unified dual-engine fusion merges M2 v7 primary + Classic Rule V2 auxiliar
 
   let foundResonance = false;
   let foundBothTiers = false;
+  let checkedSlots = 0;
 
   for (const sess of sessions) {
     const today: TimesharePoint[] = sess.bars.map(([slot, o, h, l, c, volumeShares, turnoverCny]) => ({
@@ -75,42 +76,45 @@ test('Unified dual-engine fusion merges M2 v7 primary + Classic Rule V2 auxiliar
     if (fused.resonanceCount > 0) foundResonance = true;
     if (fused.primaryCount > 0 && fused.auxiliaryCount > 0) foundBothTiers = true;
 
-    // Verify chronological ordering
     for (let i = 1; i < fused.points.length; i++) {
       assert.ok(fused.points[i]!.originSlot >= fused.points[i - 1]!.originSlot);
     }
 
-    // Verify strict causal prefix stability at every primary point
-    const firstPrimary = fused.points.find(p => p.tier === 'primary')!;
-    const t = firstPrimary.originSlot;
-    const prefixToday = today.filter((_, idx) => sess.bars[idx]![0] <= t);
-    const prefixFused = computeUnifiedIntradayT0(
-      {
-        symbol: sess.symbol,
-        tradeDate: sess.tradeDate,
-        today: prefixToday,
-        warmClosed5mCloses: sess.warmClosed5mCloses ?? undefined,
-        nowMs: firstPrimary.availableTimestamp,
-        observedAt: new Date(firstPrimary.availableTimestamp).toISOString(),
-        historical: false,
-      },
-      model,
-      {
-        previousTradeDate: sess.previousTradeDate,
-        prevClose: sess.prevClose,
-        layer1Context: sess.layer1Context ?? undefined,
-        layer2BreadthSlots: sess.layer2BreadthSlots?.filter(s => s.slot <= t),
-      },
-    );
+    // Strict zero-lookahead & zero-erasure check at EVERY emitted primary and auxiliary slot
+    const uniqueSlots = [...new Set(fused.points.map(p => p.originSlot))];
+    for (const t of uniqueSlots) {
+      const targetPt = fused.points.find(p => p.originSlot === t)!;
+      const prefixToday = today.filter((_, idx) => sess.bars[idx]![0] <= t);
+      const prefixFused = computeUnifiedIntradayT0(
+        {
+          symbol: sess.symbol,
+          tradeDate: sess.tradeDate,
+          today: prefixToday,
+          warmClosed5mCloses: sess.warmClosed5mCloses ?? undefined,
+          nowMs: targetPt.availableTimestamp,
+          observedAt: new Date(targetPt.availableTimestamp).toISOString(),
+          historical: false,
+        },
+        model,
+        {
+          previousTradeDate: sess.previousTradeDate,
+          prevClose: sess.prevClose,
+          layer1Context: sess.layer1Context ?? undefined,
+          layer2BreadthSlots: sess.layer2BreadthSlots?.filter(s => s.slot <= t),
+        },
+      );
 
-    const matchedPrefix = prefixFused.points.find(
-      p => p.originSlot === firstPrimary.originSlot && p.side === firstPrimary.side && p.tier === 'primary',
-    );
-    assert.ok(matchedPrefix, `${sess.symbol}@slot=${t}: primary point missing in live causal prefix`);
-    assert.equal(matchedPrefix.price, firstPrimary.price);
-    assert.ok(Math.abs((matchedPrefix.probability ?? 0) - (firstPrimary.probability ?? 0)) < 1e-9);
+      const expectedPrefix = fused.points.filter(p => p.originSlot <= t);
+      assert.deepEqual(
+        prefixFused.points,
+        expectedPrefix,
+        `${sess.symbol}@slot=${t}: prefix fusion drifted or retroactively modified/erased past points`,
+      );
+      checkedSlots += 1;
+    }
   }
 
   assert.equal(foundResonance, true, 'expected at least one dual-engine resonance signal in showcase sessions');
   assert.equal(foundBothTiers, true, 'expected sessions combining both primary and auxiliary tiers');
+  assert.ok(checkedSlots >= 20, `expected thorough prefix checks across >=20 slots, got ${checkedSlots}`);
 });
