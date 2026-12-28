@@ -122,7 +122,8 @@ a-share-intraday-t0-m2/
 │   ├── asset-integrity.test.ts # 4/4 SHA-256 与篡改/缺失 Fail-Closed 测试
 │   ├── golden-parity.test.ts   # 28/28 Golden Parity 逐点精度回归
 │   ├── causality.test.ts       # 截断与未来扰动零漂移因果性测试
-│   └── classic-rule-v2.test.ts # Classic Rule V2 规则与因果性测试
+│   ├── classic-rule-v2.test.ts # Classic Rule V2 规则与因果性测试
+│   └── fusion.test.ts          # 双引擎融合严格前缀深等因果性测试
 ├── python/                     # Python 参考推理与验证包
 │   ├── intraday_t0_m2/         # 发动机、指标 v4..v7、Layer-1 DNA、Layer-2 加载器
 │   ├── tests/                  # 因果性测试 + 28/28 Python/TS 跨语言一致性测试

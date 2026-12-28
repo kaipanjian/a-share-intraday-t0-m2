@@ -21,6 +21,10 @@
     "./classic-rule-v2": {
       "types": "./dist/classic-rule-v2.d.ts",
       "import": "./dist/classic-rule-v2.js"
+    },
+    "./fusion": {
+      "types": "./dist/fusion.d.ts",
+      "import": "./dist/fusion.js"
     }
   },
   "files": [
