@@ -9,6 +9,10 @@
 
 For the Chinese documentation, see [README.md](./README.md).
 
+> [!TIP]
+> **Positioning & Stronger Live Edition**: This open-source repository is a **complete, zero-dependency, strictly causal foundation framework** ideal for quantitative developers and researchers to learn from, backtest, extend with custom factors, or integrate into their own pipelines (MIT licensed).
+> For an out-of-the-box experience with our **stronger, continuously iterated next-generation engine**—featuring full A-share 5,000+ live market/sector breadth, high-frequency order-book microstructure filtering, stronger extreme-regime risk guards, and an integrated web & mobile workstation—visit **[KaiPanJian (kaipanjian.cn)](https://kaipanjian.cn)** *(for research & visual reference only; not investment advice)*.
+
 ---
 
 ## Real A-Share Intraday Showcase

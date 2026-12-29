@@ -32,6 +32,10 @@
 
 ---
 
+> [!TIP]
+> **版本定位与进阶体验**：本仓库是一套**完整、零依赖、严格因果的日内 T+0 开源基础框架**（MIT 协议，完整公开 208 维特征体系、双引擎融合代码与 TS/Python 28/28 对齐测试），非常**适合量化开发者作为基础框架**直接用于学习、回测、叠加自定义因子或二次开发。
+> 如果你不想自己折腾全市场行情采集与特征工程，想直接体验**更好用、模型更强、持续迭代的新一代版本**，欢迎直接访问 **[开盘见官网 / APP（kaipanjian.cn）](https://kaipanjian.cn)** —— 软件内已上线新一代增强引擎，融合了全市场实时板块联动、高频盘口微观过滤与多维可视化看盘工作台，开箱即用。
+
 ## 真实 A 股行情演示 · Live Showcase
 
 下图全部由本仓库内置冻结模型（**M2 v7 三层 GBDT 主信号 + Classic Rule V2 纯规则波段辅信号**）直接对 **A 股真实历史 1 分钟分时 K 线**（含 `2025-11 ~ 2026-01` 样本外盲测期 OOS 龙头股）做零未来函数因果推理生成（A 股红买绿卖，金线为全天累计 VWAP，阴影区为波段实盘捕获窗）：
@@ -284,11 +288,24 @@ console.log(fused.points);
 
 ---
 
-## 开盘见完整看盘工作台 & 开源矩阵
+## 开盘见软件更强版本 & 开源矩阵
 
-本开源库聚焦**可独立复用的纯推理引擎与冻结模型资产**（MIT 协议，零黑盒、零依赖、可自由接入任意自有 1 分钟行情源）。如果你不想自己维护全 A 股 5,000+ 只实时行情采集、Layer-1/Layer-2 全市场截面计算与盘中盯盘，欢迎直接访问 **[开盘见官网 (kaipanjian.cn)](https://kaipanjian.cn)** 免费体验完整多端看盘工作台，也欢迎关注我们的开源矩阵：
+本开源库定位为**透明可复现、零黑盒的日内做 T 基础框架**（MIT 协议、零运行时依赖，适合作为二次开发与策略研究的工程底座，你可以基于它自由接入任意 1 分钟行情源、替换特征或重新训练自己的模型）。
 
-- **[`a-share-intraday-t0-m2`](https://github.com/kaipanjian/a-share-intraday-t0-m2)**：A 股 1 分钟双引擎融合日内做 T 模型（M2 v7 GBDT + Classic Rule V2）· [在线回放终端 ↗](https://kaipanjian.github.io/a-share-intraday-t0-m2/)
+在 **[开盘见软件（网页端 & APP · kaipanjian.cn）](https://kaipanjian.cn)** 中，我们在此框架之上持续演进并内置了**更好用、能力更强的新一代在线版本**，无需自己搭建行情采集与特征管线即可开箱体验：
+
+| 对比维度 | 本开源仓库 (`a-share-intraday-t0-m2`) | 开盘见软件内置新一代版本 ([kaipanjian.cn](https://kaipanjian.cn)) |
+| --- | --- | --- |
+| **适用人群** | 量化开发者、研究者（**适合作为基础框架**二次开发、回测、扩展因子） | 希望免部署、直接上手看盘辅助的实盘观察与复盘用户 |
+| **模型与信号引擎** | 完整开源双引擎（M2 v7 208 维 GBDT + Classic Rule V2 纯规则共振） | **持续迭代的更强新一代模型**，更低滑点过滤与更稳健的极端行情风控 |
+| **数据与特征维度** | 1 分钟 OHLCV + 可选日线 / 市场宽度（需自行接入数据源） | 全 A 股 5,000+ 股票开箱即看，融合**高频秒级盘口微观信号与全市场板块实时联动** |
+| **交互与配套工具** | 代码库 + 6 组历史样例离线/网页回放终端 | 完整网页端 & 移动端 APP 工作台（实时分时信号、订单流、筹码分布一站式联看） |
+
+*(注：无论开源框架还是开盘见软件内的增强版本，所有买卖点与指标均仅作为盘面参考辅助与量化研究工具，不构成投资建议。)*
+
+也欢迎关注我们的开源矩阵：
+
+- **[`a-share-intraday-t0-m2`](https://github.com/kaipanjian/a-share-intraday-t0-m2)**：A 股 1 分钟双引擎融合日内做 T 基础框架（M2 v7 GBDT + Classic Rule V2）· [在线回放终端 ↗](https://kaipanjian.github.io/a-share-intraday-t0-m2/)
 - **[`orderflow-a-share-js`](https://github.com/kaipanjian/orderflow-a-share-js)**：A 股订单流足迹图、分时 3 秒大单球 & 20 日除权前复权筹码峰引擎 · [在线演练场 ↗](https://kaipanjian.github.io/orderflow-a-share-js/)
 - **[`wyckoff-chip-js`](https://github.com/kaipanjian/wyckoff-chip-js)**：无未来函数威科夫量价结构 + 150 档 CYQ 筹码分布引擎 · [在线演练场 ↗](https://kaipanjian.github.io/wyckoff-chip-js/)
 - **[`pine-script-js`](https://github.com/kaipanjian/pine-script-js)**：免费开源浏览器端 Pine Script v6 量化策略回测引擎 · [在线演练场 ↗](https://kaipanjian.github.io/pine-script-js/)
