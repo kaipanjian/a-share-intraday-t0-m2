@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+import { parseArgs } from 'node:util';
 import fs from 'node:fs';
 import {
   computeUnifiedIntradayT0,
@@ -35,18 +37,27 @@ const SLOT_TIME: readonly string[] = Array.from({ length: 240 }, (_, s) => {
  * (`computeUnifiedIntradayT0`: M2 v7 primary sniper + Classic Rule V2 auxiliary swing + resonance).
  */
 async function main(): Promise<void> {
+  const { values } = parseArgs({
+    options: { symbol: { type: 'string' }, list: { type: 'boolean' } },
+  });
+  const dataUrl = new URL('../../examples/data/real-showcase-sessions.json', import.meta.url);
+  const { sessions } = JSON.parse(fs.readFileSync(dataUrl, 'utf8')) as { sessions: ShowcaseSession[] };
+  if (values.list) {
+    for (const s of sessions) console.log(s.symbol, s.tradeDate, s.name);
+    return;
+  }
+  const selected = sessions.filter(s => values.symbol === undefined || s.symbol === values.symbol.toLowerCase());
+  if (!selected.length) throw new Error('No matching session. Run npm run example:replay -- --list');
+
   const assetUrl = new URL('../../assets/m2_v7/', import.meta.url);
   const state = await loadAiTM2Model(assetUrl);
   if (!state.ok) {
     throw new Error(`Failed to load M2 v7 model: ${state.code}`);
   }
 
-  const dataUrl = new URL('../../examples/data/real-showcase-sessions.json', import.meta.url);
-  const bundle = JSON.parse(fs.readFileSync(dataUrl, 'utf8')) as { sessions: ShowcaseSession[] };
-
   console.log('=== A 股真实 1 分钟行情双引擎融合因果回放（M2 v7 主信号 + Classic Rule V2 辅信号）===\n');
 
-  for (const sess of bundle.sessions) {
+  for (const sess of selected) {
     const today: TimesharePoint[] = sess.bars.map(([slot, o, h, l, c, volumeShares, turnoverCny]) => ({
       symbol: sess.symbol,
       sourceSymbol: sess.symbol,
@@ -91,20 +102,10 @@ async function main(): Promise<void> {
       `  融合信号总计 ${fused.points.length} 个（主信号 ${fused.primaryCount} / 辅信号 ${fused.auxiliaryCount} / 双引擎共振 ${fused.resonanceCount}）:`,
     );
 
+    assert.equal(fused.status, 'REFERENCE', sess.symbol);
+    const checked = new Set<number>();
     for (const pt of fused.points) {
-      const f30 = sess.bars.find(b => b[0] === Math.min(239, pt.originSlot + 30)) ?? last;
-      const ret30Pct = ((f30[4] - pt.price) / pt.price) * 100;
-      const tag = pt.resonance
-        ? '[⚡双引擎共振]'
-        : pt.tier === 'primary'
-          ? '[★M2主信号 ]'
-          : '[·规则辅信号]';
-      const probTxt = typeof pt.probability === 'number'
-        ? `胜率=${(pt.probability * 100).toFixed(1)}%`
-        : `分=${pt.score.toFixed(0)}`;
-
-      let causalSuffix = '';
-      if (pt.tier === 'primary') {
+      if (!checked.has(pt.originSlot)) {
         const prefixToday = today.filter((_, idx) => sess.bars[idx]![0] <= pt.originSlot);
         const prefixOut = computeUnifiedIntradayT0(
           {
@@ -124,17 +125,31 @@ async function main(): Promise<void> {
             layer2BreadthSlots: sess.layer2BreadthSlots?.filter(s => s.slot <= pt.originSlot),
           },
         );
-        const ok = prefixOut.points.some(
-          p => p.originSlot === pt.originSlot && p.side === pt.side && p.tier === 'primary',
+        assert.deepEqual(
+          prefixOut.points,
+          fused.points.filter(p => p.originSlot <= pt.originSlot),
+          `${sess.symbol} ${sess.tradeDate} @ ${pt.time}: signal history changed`,
         );
-        causalSuffix = ` | 因果=${ok ? 'PASS' : 'FAIL'}`;
+        checked.add(pt.originSlot);
       }
 
+      // Forward prices are only for display, never part of the prefix input.
+      const later = sess.bars.find(b => b[0] === pt.originSlot + 30);
+      const change = later ? ((later[4] / pt.price - 1) * 100).toFixed(2) + '%' : 'N/A';
+      const tag = pt.resonance
+        ? '[⚡双引擎共振]'
+        : pt.tier === 'primary'
+          ? '[★M2主信号 ]'
+          : '[·规则辅信号]';
+      const probTxt = typeof pt.probability === 'number'
+        ? `模型概率=${(pt.probability * 100).toFixed(1)}%`
+        : `分=${pt.score.toFixed(0)}`;
+
       console.log(
-        `    ${tag} ${pt.side.toUpperCase().padEnd(4)} @ ${pt.time} px=${pt.price.toFixed(2)} | ${probTxt} | 30m=${ret30Pct >= 0 ? '+' : ''}${ret30Pct.toFixed(2)}%${causalSuffix} | [${pt.reasons.join(', ')}]`,
+        `    ${tag} ${pt.side.toUpperCase().padEnd(4)} @ ${pt.time} px=${pt.price.toFixed(2)} | ${probTxt} | 30m=${change} | [${pt.reasons.join(', ')}]`,
       );
     }
-    console.log('');
+    console.log(`  Verified signal slots: ${checked.size}\n`);
   }
 }
 

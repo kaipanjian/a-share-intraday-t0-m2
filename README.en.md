@@ -44,7 +44,9 @@ All curves, cumulative VWAP lines, and B/S markers below are generated directly 
 ### TypeScript (Node.js >= 20)
 
 ```bash
-npm install
+git clone https://github.com/kaipanjian/a-share-intraday-t0-m2.git
+cd a-share-intraday-t0-m2
+npm ci
 npm run build
 npm test
 npm run example:replay
@@ -52,12 +54,26 @@ npm run example:golden
 npm run example:custom
 ```
 
+### Reproduce one session
+
+After installation, replay uses the bundled data and public model offline. No market data account is needed.
+
+```bash
+npm run example:replay -- --list
+npm run example:replay -- --symbol sz300394
+```
+
+For 2025-12-05, expect **one primary and five auxiliary signals**. The 10:25 resonance counts once as a primary signal. The last line reads `Verified signal slots: 6`. Pick another symbol from `--list`, or omit the flags to replay all six sessions.
+
+- **What gets checked**: At each distinct signal minute, replay excludes later bars and market breadth, then compares every field of all primary and auxiliary signals so far. A mismatch exits with a nonzero status.
+- **Reading the output**: The probability is a model estimate. The 30m column measures the price change from the signal to the close 30 trading minutes later, with the same sign convention for buys and sells. Incomplete windows show `N/A`. These curated examples cannot establish returns or win rates.
+
 ### Python (Python >= 3.10)
 
 ```bash
 cd python
 pip install -r requirements.txt
-PYTHONPATH=. pytest -v
+python -m pytest -v
 ```
 
 *(Run `npm run build` in the repository root first so `pytest` also executes live Python <-> compiled TypeScript parity verification.)*
